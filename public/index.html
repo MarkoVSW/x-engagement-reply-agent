@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Engagement Reply Agent — Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2129;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #d29922;
+      --danger: #f85149;
+      --purple: #bc8cff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header h1 .logo {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: var(--bg);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, button {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      border: none;
+    }
+
+    button.primary:hover { opacity: 0.9; }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-green { background: #0d331a; color: var(--accent2); }
+    .badge-yellow { background: #2d2200; color: var(--accent3); }
+    .badge-blue { background: #0c2d6b; color: var(--accent); }
+    .badge-red { background: #3d1214; color: var(--danger); }
+    .badge-purple { background: #271052; color: var(--purple); }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      color: var(--text-dim);
+      border-bottom: 2px solid transparent;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Stats row */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .card-header:hover { background: var(--surface2); }
+
+    .card-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 18px;
+      display: none;
+    }
+
+    .card-body.open { display: block; }
+
+    /* Post card */
+    .post-text {
+      background: var(--surface2);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 10px 0;
+      border-left: 3px solid var(--accent);
+      font-size: 14px;
+    }
+
+    .post-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    /* Article match */
+    .article-match {
+      background: var(--surface2);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 8px 0;
+      border-left: 3px solid var(--accent2);
+    }
+
+    .article-match .score {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent2);
+    }
+
+    .article-match .title {
+      font-weight: 600;
+      margin: 4px 0;
+    }
+
+    .article-match .excerpt {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* Reply drafts */
+    .drafts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .draft-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .draft-card .prompt-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--purple);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .draft-card .reply-text {
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .draft-card .char-count {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .draft-card .char-count.over { color: var(--danger); }
+
+    .compose-link {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      background: #1d9bf0;
+      color: white;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .compose-link:hover { opacity: 0.9; }
+
+    /* Asana preview */
+    .asana-task {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 8px 0;
+    }
+
+    .asana-task .task-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .asana-task .task-type {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Config tab */
+    .config-section {
+      margin-bottom: 24px;
+    }
+
+    .config-section h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .config-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .config-table th, .config-table td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .config-table th {
+      color: var(--text-dim);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .config-table code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+
+    /* Prompt viewer */
+    .prompt-viewer {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin: 8px 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .running-banner {
+      background: #0c2d6b;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-state h2 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+    .empty-state p { font-size: 14px; }
+
+    .score-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+
+    .ref-post {
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      border-left: 3px solid var(--accent3);
+      font-size: 13px;
+    }
+
+    .ref-post .ref-label {
+      font-size: 11px;
+      color: var(--accent3);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>
+    <span class="logo">X</span>
+    Engagement Reply Agent
+  </h1>
+  <div class="controls">
+    <select id="authorSelect">
+      <option value="">All Authors</option>
+    </select>
+    <label style="font-size: 13px; display: flex; align-items: center; gap: 4px;">
+      <input type="checkbox" id="dryRunCheck" checked> Dry Run
+    </label>
+    <button class="primary" id="runBtn" onclick="startRun()">Run Pipeline</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <div class="tab active" data-tab="results">Results</div>
+    <div class="tab" data-tab="config">Config</div>
+    <div class="tab" data-tab="prompts">Prompts</div>
+    <div class="tab" data-tab="asana">Asana Preview</div>
+  </div>
+
+  <!-- Results Tab -->
+  <div class="tab-content active" id="tab-results">
+    <div id="runningBanner" class="running-banner" style="display:none">
+      <div class="spinner"></div>
+      <span>Pipeline running... this takes ~30s per post. Results appear as they complete.</span>
+    </div>
+
+    <div id="statsRow" class="stats" style="display:none"></div>
+    <div id="resultsContent">
+      <div class="empty-state">
+        <h2>No results yet</h2>
+        <p>Click "Run Pipeline" to start processing. Use Dry Run for safe testing.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Config Tab -->
+  <div class="tab-content" id="tab-config">
+    <div id="configContent">Loading...</div>
+  </div>
+
+  <!-- Prompts Tab -->
+  <div class="tab-content" id="tab-prompts">
+    <div id="promptsContent">Loading...</div>
+  </div>
+
+  <!-- Asana Tab -->
+  <div class="tab-content" id="tab-asana">
+    <div id="asanaContent">
+      <div class="empty-state">
+        <h2>No Asana tasks yet</h2>
+        <p>Run the pipeline to see mock Asana tasks with X compose links.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Load config on page load
+  async function loadConfig() {
+    const res = await fetch('/api/config');
+    const data = await res.json();
+
+    // Populate author dropdown
+    const sel = document.getElementById('authorSelect');
+    data.watchlist.authors.filter(a => a.active).forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = a.handle;
+      opt.textContent = `@${a.handle} (${a.author})`;
+      sel.appendChild(opt);
+    });
+
+    // Config tab
+    document.getElementById('configContent').innerHTML = renderConfig(data);
+
+    // Prompts tab
+    document.getElementById('promptsContent').innerHTML = renderPrompts(data.prompts);
+  }
+
+  function renderConfig(data) {
+    const s = data.settings;
+    const authors = data.watchlist.authors;
+
+    return `
+      <div class="config-section">
+        <h3>Settings</h3>
+        <table class="config-table">
+          <tr><th>Setting</th><th>Value</th></tr>
+          <tr><td>Poll Interval</td><td><code>${s.pollIntervalMinutes}m</code></td></tr>
+          <tr><td>Batch Size</td><td><code>${s.defaultBatchSize}</code></td></tr>
+          <tr><td>Max Posts / Author</td><td><code>${s.defaultMaxPostsPerAuthor}</code></td></tr>
+          <tr><td>Top K Articles</td><td><code>${s.defaultTopK}</code></td></tr>
+          <tr><td>Task Similarity Threshold</td><td><code>${s.asanaTaskSimilarityThreshold}</code></td></tr>
+          <tr><td>Article Similarity Threshold</td><td><code>${s.articleSimilarityThreshold}</code></td></tr>
+          <tr><td>LLM Model</td><td><code>${s.modelId}</code></td></tr>
+        </table>
+      </div>
+
+      <div class="config-section">
+        <h3>Watchlist</h3>
+        <table class="config-table">
+          <tr><th>Author</th><th>Handle</th><th>Company</th><th>Status</th></tr>
+          ${authors.map(a => `
+            <tr>
+              <td>${a.author}</td>
+              <td><code>@${a.handle}</code></td>
+              <td>${a.company}</td>
+              <td>${a.active ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-red">Inactive</span>'}</td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+
+      <div class="config-section">
+        <h3>Prompt Slots</h3>
+        <table class="config-table">
+          <tr><th>#</th><th>Label</th><th>File</th></tr>
+          ${data.prompts.replySlots.map(p => `
+            <tr>
+              <td>${p.index}</td>
+              <td>${p.label}</td>
+              <td><code>${p.filename}</code></td>
+            </tr>
+          `).join('')}
+        </table>
+      </div>
+    `;
+  }
+
+  function renderPrompts(prompts) {
+    return `
+      <div class="config-section">
+        <h3>System Prompt</h3>
+        <div class="prompt-viewer">${esc(prompts.system)}</div>
+      </div>
+      <div class="config-section">
+        <h3>Response Constraints</h3>
+        <div class="prompt-viewer">${esc(prompts.constraints)}</div>
+      </div>
+      <div class="config-section">
+        <h3>Reply Prompt Slots (${prompts.replySlots.length})</h3>
+        ${prompts.replySlots.map(s => `
+          <div style="margin-bottom:12px">
+            <div style="font-weight:600;font-size:13px;color:var(--purple);margin-bottom:4px">
+              Slot ${s.index} — ${s.filename}
+            </div>
+            <div class="prompt-viewer">${esc(s.content)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function esc(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Run pipeline
+  async function startRun() {
+    const btn = document.getElementById('runBtn');
+    const banner = document.getElementById('runningBanner');
+    btn.disabled = true;
+    btn.textContent = 'Running...';
+    banner.style.display = 'flex';
+
+    const author = document.getElementById('authorSelect').value || undefined;
+    const dryRun = document.getElementById('dryRunCheck').checked;
+
+    await fetch('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dryRun, author }),
+    });
+
+    // Poll for results
+    pollResults();
+  }
+
+  let pollTimer;
+  function pollResults() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      const res = await fetch('/api/results');
+      const data = await res.json();
+
+      // Update live results as details come in
+      if (data.details.length > 0) {
+        renderResults(data);
+      }
+
+      if (!data.isRunning && data.summary) {
+        clearInterval(pollTimer);
+        document.getElementById('runBtn').disabled = false;
+        document.getElementById('runBtn').textContent = 'Run Pipeline';
+        document.getElementById('runningBanner').style.display = 'none';
+        renderResults(data);
+        renderAsana(data);
+      }
+    }, 2000);
+  }
+
+  function renderResults(data) {
+    const s = data.summary;
+
+    // Stats row
+    if (s) {
+      const statsEl = document.getElementById('statsRow');
+      statsEl.style.display = 'grid';
+      statsEl.innerHTML = `
+        <div class="stat">
+          <div class="stat-value">${s.authorsProcessed ?? '...'}</div>
+          <div class="stat-label">Authors Processed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.postsFound ?? '...'}</div>
+          <div class="stat-label">Posts Found</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.postsProcessed ?? '...'}</div>
+          <div class="stat-label">Posts Processed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.articlesMatched ?? '...'}</div>
+          <div class="stat-label">Articles Matched</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.llmCallsMade ?? '...'}</div>
+          <div class="stat-label">LLM Calls</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.asanaTasksCreated ?? '...'}</div>
+          <div class="stat-label">Asana Tasks</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" style="color: ${s.dryRun ? 'var(--accent3)' : 'var(--accent2)'}">${s.dryRun ? 'DRY RUN' : 'LIVE'}</div>
+          <div class="stat-label">Mode</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${s.durationMs ? (s.durationMs / 1000).toFixed(1) + 's' : '...'}</div>
+          <div class="stat-label">Duration</div>
+        </div>
+      `;
+    }
+
+    // Post cards
+    const container = document.getElementById('resultsContent');
+    if (data.details.length === 0) return;
+
+    container.innerHTML = data.details.map((d, i) => {
+      const post = d.post;
+      const interactionBadge = post.interaction.type === 'reply'
+        ? '<span class="badge badge-yellow">Reply</span>'
+        : post.interaction.type === 'quote'
+        ? '<span class="badge badge-purple">Quote</span>'
+        : '<span class="badge badge-blue">Original</span>';
+
+      const articleCards = d.articles.slice(0, 5).map(a => {
+        const pct = Math.round(a.rawScore * 100);
+        const color = a.rawScore >= 0.8 ? 'var(--accent2)' : a.rawScore >= 0.7 ? 'var(--accent3)' : 'var(--danger)';
+        return `
+          <div class="article-match">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="score">${pct}%</div>
+              <div style="flex:1">
+                <div class="title">${esc(a.title)}</div>
+                <a href="${a.sourceUri}" target="_blank" style="font-size:12px;color:var(--accent)">${a.sourceUri}</a>
+              </div>
+            </div>
+            <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+            <div class="excerpt">${esc(a.excerpt.substring(0, 200))}...</div>
+          </div>
+        `;
+      }).join('');
+
+      const replyCards = d.replies.flatMap(r =>
+        r.drafts.map(draft => {
+          const charCount = draft.suggestedResponse.length;
+          const isOver = charCount > 280;
+          const composeUrl = `https://x.com/intent/tweet?in_reply_to=${post.statusId}&text=${encodeURIComponent(draft.suggestedResponse)}`;
+          return `
+            <div class="draft-card">
+              <div class="prompt-label">${esc(draft.promptLabel)}</div>
+              <div class="reply-text">${esc(draft.suggestedResponse)}</div>
+              <div class="char-count ${isOver ? 'over' : ''}">${charCount} / 280 chars</div>
+              <a class="compose-link" href="${composeUrl}" target="_blank">Post on X</a>
+            </div>
+          `;
+        })
+      ).join('');
+
+      const refPost = post.referencedPost ? `
+        <div class="ref-post">
+          <div class="ref-label">Referenced post by @${post.referencedPost.authorHandle}</div>
+          "${esc(post.referencedPost.text)}"
+        </div>
+      ` : '';
+
+      const statusBadge = d.skipped
+        ? `<span class="badge badge-yellow">Skipped: ${d.skipReason}</span>`
+        : d.error
+        ? `<span class="badge badge-red">Error: ${d.error}</span>`
+        : `<span class="badge badge-green">Processed</span>`;
+
+      return `
+        <div class="card">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h3>
+              ${interactionBadge}
+              @${post.authorHandle} — "${esc(post.text.substring(0, 80))}..."
+            </h3>
+            <div>
+              ${statusBadge}
+              <span style="color:var(--text-dim);font-size:12px;margin-left:8px">
+                ${d.articles.length} matches · ${d.replies.reduce((n, r) => n + r.drafts.length, 0)} drafts
+              </span>
+            </div>
+          </div>
+          <div class="card-body ${i === 0 ? 'open' : ''}">
+            <div class="post-meta">
+              <span>Status ID: ${post.statusId}</span>
+              <span>Date: ${new Date(post.date).toLocaleString()}</span>
+              <span>Type: ${post.interaction.type}</span>
+            </div>
+            <div class="post-text">${esc(post.text)}</div>
+            ${refPost}
+
+            ${d.articles.length > 0 ? `
+              <h4 style="margin:16px 0 8px;font-size:14px;color:var(--accent2)">
+                Article Matches (${d.articles.length})
+              </h4>
+              ${articleCards}
+            ` : ''}
+
+            ${d.replies.length > 0 ? `
+              <h4 style="margin:16px 0 8px;font-size:14px;color:var(--purple)">
+                Generated Reply Drafts (${d.replies.reduce((n, r) => n + r.drafts.length, 0)})
+              </h4>
+              <div class="drafts-grid">${replyCards}</div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderAsana(data) {
+    const tasks = data.summary?.mockAsanaTasks;
+    if (!tasks || tasks.length === 0) return;
+
+    const container = document.getElementById('asanaContent');
+    const parents = tasks.filter(t => t.type === 'task');
+    const subtasks = tasks.filter(t => t.type === 'subtask');
+
+    container.innerHTML = `
+      <div class="stats" style="margin-bottom:20px">
+        <div class="stat">
+          <div class="stat-value">${parents.length}</div>
+          <div class="stat-label">Parent Tasks</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">${subtasks.length}</div>
+          <div class="stat-label">Approval Subtasks</div>
+        </div>
+      </div>
+
+      ${parents.map(p => `
+        <div class="card">
+          <div class="card-header" onclick="toggleCard(this)">
+            <h3>
+              <span class="badge badge-blue">Parent Task</span>
+              ${esc(p.params.name)}
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="asana-task">
+              <div class="task-name">${esc(p.params.name)}</div>
+              <div class="task-type">GID: ${p.params.gid} · Project: ${p.params.projectGid || 'default'}</div>
+            </div>
+
+            <h4 style="margin:14px 0 8px;font-size:13px;color:var(--text-dim)">
+              Subtasks (${subtasks.filter(s => s.params.parentGid === p.params.gid).length})
+            </h4>
+            ${subtasks.filter(s => s.params.parentGid === p.params.gid).map(s => `
+              <div class="asana-task">
+                <div class="task-name">${esc(s.params.name)}</div>
+                <div class="task-type">GID: ${s.params.gid}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function toggleCard(header) {
+    header.nextElementSibling.classList.toggle('open');
+  }
+
+  // Check for existing results on page load
+  async function checkExisting() {
+    const res = await fetch('/api/results');
+    const data = await res.json();
+    if (data.summary) {
+      renderResults(data);
+      renderAsana(data);
+    }
+    if (data.isRunning) {
+      document.getElementById('runBtn').disabled = true;
+      document.getElementById('runBtn').textContent = 'Running...';
+      document.getElementById('runningBanner').style.display = 'flex';
+      pollResults();
+    }
+  }
+
+  loadConfig();
+  checkExisting();
+</script>
+
+</body>
+</html>

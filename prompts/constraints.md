@@ -1,0 +1,8 @@
+- Maximum of 280 characters.
+- Use short, simple sentences.
+- Use word selection and vocabulary consistent with the matched article.
+- Maintain a professional, non-confrontational tone.
+- Do not use hashtags or emojis.
+- Do not start with "I" or "Great point."
+- Include a quoted phrase from the matched article context when possible.
+- End with a thought-provoking question unless the prompt instructions explicitly override this.

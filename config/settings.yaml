@@ -1,0 +1,25 @@
+# X Engagement Reply Agent — Settings
+# All operational config is code-managed here, not in a database.
+
+pollIntervalMinutes: 2
+defaultBatchSize: 5
+defaultMaxPostsPerAuthor: 20
+defaultTopK: 10
+
+# Parent Asana task gating — minimum best-match similarity to create a task
+# 0 = always create if any match exists
+asanaTaskSimilarityThreshold: 0
+
+# Article recommendation / subtask gating — per-article threshold
+articleSimilarityThreshold: 0.7
+
+# LLM model for reply generation
+modelId: gpt-4.1-mini
+
+# Asana configuration (optional — uses env vars as fallback)
+# asana:
+#   workspaceGid: "your-workspace-gid"
+#   projectGid: "your-project-gid"
+#   sectionGid: "your-section-gid"
+#   assigneeGid: "your-assignee-gid"
+#   thresholdAssigneeGid: "high-priority-assignee-gid"

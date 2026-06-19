@@ -1,0 +1,37 @@
+# X Engagement Reply Agent — Watchlist
+# Authors to monitor for engagement opportunities.
+# Edit this file to add/remove authors — no database changes needed.
+
+authors:
+  - author: "Marc Andreessen"
+    handle: "pmarca"
+    company: "a16z"
+    aliases:
+      handles: []
+      authors: []
+    active: true
+
+  - author: "Balaji Srinivasan"
+    handle: "balaborsa"
+    company: "network-state"
+    aliases:
+      handles: ["balajis"]
+      authors: []
+    active: true
+
+  - author: "Sam Altman"
+    handle: "sama"
+    company: "openai"
+    aliases:
+      handles: []
+      authors: []
+    active: true
+
+  # Corpus author — posts will be ingested but NOT tasked
+  - author: "Soofi Safavi"
+    handle: "ssafavi"
+    company: "elephant-xyz"
+    aliases:
+      handles: []
+      authors: []
+    active: true
