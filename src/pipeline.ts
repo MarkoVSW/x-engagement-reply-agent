@@ -307,8 +307,10 @@ async function processPost(
       summary.increment("llmCallsMade", prompts.replySlots.length);
     }
 
-    // Create Asana tasks
-    if (!shouldSkipAuthor(post.authorHandle)) {
+    // Create Asana tasks (skip if already tasked in a prior run)
+    if (state.isUriTasked(post.authorHandle, post.sourceUri)) {
+      logger.info({ sourceUri: post.sourceUri }, "Post already tasked, skipping Asana");
+    } else if (!shouldSkipAuthor(post.authorHandle)) {
       const taskResult = await createAsanaTasksForPost(
         post,
         articles,

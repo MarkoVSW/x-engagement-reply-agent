@@ -155,7 +155,9 @@ export class RealXClient implements XClient {
 
     if (!data.data) return [];
 
-    return (data.data as any[]).map((tweet: any) => {
+    const posts: ParsedPost[] = [];
+
+    for (const tweet of data.data as any[]) {
       const refTweet = tweet.referenced_tweets?.[0];
       const interaction: ParsedPost["interaction"] = refTweet
         ? {
@@ -164,7 +166,7 @@ export class RealXClient implements XClient {
           }
         : { type: "original" };
 
-      return {
+      const post: ParsedPost = {
         statusId: tweet.id,
         sourceUri: `https://x.com/${author.handle}/status/${tweet.id}`,
         text: tweet.text,
@@ -175,7 +177,35 @@ export class RealXClient implements XClient {
         authorHandle: author.handle,
         authorName: author.author,
       };
-    });
+
+      // Fetch referenced original post for replies/quotes
+      if (refTweet?.id) {
+        try {
+          const refData = await this.xFetch(
+            `https://api.x.com/2/tweets/${refTweet.id}?tweet.fields=id,text,created_at,author_id`
+          );
+          if (refData.data) {
+            post.referencedPost = {
+              statusId: refData.data.id,
+              sourceUri: `https://x.com/i/status/${refData.data.id}`,
+              text: refData.data.text,
+              header: "",
+              date: refData.data.created_at,
+              contentType: "post",
+              interaction: { type: "original" },
+              authorHandle: "",
+              authorName: "",
+            };
+          }
+        } catch {
+          // Non-critical — continue without referenced post
+        }
+      }
+
+      posts.push(post);
+    }
+
+    return posts;
   }
 }
 
