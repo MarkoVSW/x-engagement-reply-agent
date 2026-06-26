@@ -3,6 +3,8 @@
 Targeted Author X Polling, Engagement Detection, and Recommended Reply Workflow
 
 > 🎬 **Demo walkthrough:** see [`My Movie.mp4`](./My%20Movie.mp4) in this repo (tracked via Git LFS).
+>
+> 🌐 **Live runtime:** _`<RENDER_URL>` — deployed; open the dashboard and click "Run Pipeline"._ See [Live Deployment](#live-deployment-render).
 
 ## Overview
 
@@ -42,6 +44,26 @@ OPENAI_API_KEY=sk-your-key-here
 ```
 
 That's the only required credential. X and Asana use mock clients by default.
+
+## Live Deployment (Render)
+
+The app is deployed as a public web service on [Render](https://render.com) so it
+can be exercised in a browser without any local setup. A [`render.yaml`](./render.yaml)
+Blueprint is included.
+
+To deploy your own instance:
+
+1. On Render: **New + → Web Service** and connect this repo.
+2. Choose the branch to deploy. Render auto-detects the `Dockerfile`.
+3. Set **`OPENAI_API_KEY`** in the Environment tab (required). Leave
+   `X_BEARER_TOKEN` / `ASANA_PAT` unset to use the built-in mock clients.
+4. Deploy. Render injects `PORT`; the server reads it automatically.
+
+Once live, open the URL and click **Run Pipeline** on the Results tab to exercise
+the full poll → MCP match → LLM draft → Asana-preview workflow end to end.
+
+> Free-tier note: the service sleeps after ~15 min idle and cold-starts (~50s) on
+> the next request — the first page load may take a moment.
 
 ## Running
 
