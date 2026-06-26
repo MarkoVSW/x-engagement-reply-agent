@@ -1,0 +1,34 @@
+# X Engagement Reply Agent
+#
+# Quick start:
+#   cp .env.example .env      # then add your OPENAI_API_KEY
+#   docker compose up --build
+#   open http://localhost:3000
+#
+# config/, prompts/, and state/ are mounted from the host so you can edit
+# prompts / watchlist / settings and re-run without rebuilding the image,
+# and so polling state persists across restarts.
+services:
+  x-engagement-agent:
+    build: .
+    image: x-engagement-agent
+    container_name: x-engagement-agent
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      # Required — fails fast if missing from your .env
+      - OPENAI_API_KEY=${OPENAI_API_KEY:?set OPENAI_API_KEY in your .env (copy from .env.example)}
+      # Optional — mock clients are used when these are unset
+      - X_BEARER_TOKEN=${X_BEARER_TOKEN:-}
+      - ASANA_PAT=${ASANA_PAT:-}
+      - ASANA_WORKSPACE_GID=${ASANA_WORKSPACE_GID:-}
+      - ASANA_PROJECT_GID=${ASANA_PROJECT_GID:-}
+      - ASANA_SECTION_GID=${ASANA_SECTION_GID:-}
+      - ASANA_ASSIGNEE_GID=${ASANA_ASSIGNEE_GID:-}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    volumes:
+      - ./config:/app/config
+      - ./prompts:/app/prompts
+      - ./state:/app/state
+    restart: unless-stopped

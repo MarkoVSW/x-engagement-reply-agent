@@ -2,6 +2,8 @@
 
 Targeted Author X Polling, Engagement Detection, and Recommended Reply Workflow
 
+> 🎬 **Demo walkthrough:** see [`My Movie.mp4`](./My%20Movie.mp4) in this repo (tracked via Git LFS).
+
 ## Overview
 
 A standalone, code-managed agent that:
@@ -42,6 +44,22 @@ OPENAI_API_KEY=sk-your-key-here
 That's the only required credential. X and Asana use mock clients by default.
 
 ## Running
+
+### Option 0: Docker (easiest — no local Node setup)
+
+Requires Docker with Compose v2.
+
+```bash
+cp .env.example .env      # then add your OPENAI_API_KEY
+docker compose up --build
+```
+
+Open **http://localhost:3000**.
+
+`config/`, `prompts/`, and `state/` are mounted from the host, so you can edit
+prompts, the watchlist, or settings and re-run from the dashboard **without
+rebuilding** — and polling state persists across restarts. Stop with `Ctrl+C`
+(or `docker compose down`).
 
 ### Option 1: Web Dashboard (recommended for demo)
 
