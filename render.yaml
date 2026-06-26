@@ -1,0 +1,30 @@
+# Render Blueprint — deploys the X Engagement Reply Agent dashboard as a
+# public web service built from the Dockerfile.
+#
+# To deploy:
+#   1. Push this repo to GitHub (done).
+#   2. On render.com: New + > Web Service > connect this repo.
+#   3. Pick the branch you want to deploy (e.g. final-submission or main).
+#   4. Render auto-detects the Dockerfile. Set OPENAI_API_KEY in the
+#      Environment tab (it is marked sync:false so it is never committed).
+#   5. Deploy. Render injects PORT automatically; the server reads it.
+services:
+  - type: web
+    name: x-engagement-agent
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/config
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false        # set this in the Render dashboard, do not commit
+      - key: LOG_LEVEL
+        value: info
+      # Optional — leave unset to use the built-in mock clients:
+      # - key: X_BEARER_TOKEN
+      #   sync: false
+      # - key: ASANA_PAT
+      #   sync: false
+      # - key: ASANA_PROJECT_GID
+      #   sync: false
