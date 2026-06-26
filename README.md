@@ -4,7 +4,7 @@ Targeted Author X Polling, Engagement Detection, and Recommended Reply Workflow
 
 > 🎬 **Demo walkthrough:** see [`My Movie.mp4`](./My%20Movie.mp4) in this repo (tracked via Git LFS).
 >
-> 🌐 **Live runtime:** _`<RENDER_URL>` — deployed; open the dashboard and click "Run Pipeline"._ See [Live Deployment](#live-deployment-render).
+> 🌐 **Live runtime:** **https://x-engagement-reply-agent.onrender.com** — open the dashboard and click "Run Pipeline" on the Results tab. See [Live Deployment](#live-deployment-render).
 
 ## Overview
 
